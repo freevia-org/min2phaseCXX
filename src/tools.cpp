@@ -285,6 +285,7 @@ namespace min2phase { namespace tools {
 
         tests::testInput();
         tests::testMalformedCubieValues();
+        tests::testPruningTablePacking();
         tests::testSearchError();
         tests::testSearch();
     }
