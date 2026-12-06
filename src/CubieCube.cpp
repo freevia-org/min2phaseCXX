@@ -300,18 +300,19 @@ namespace min2phase {
         }
 
         uint8_t i, v;
-        int32_t idx = 0;
+        int64_t idx = 0;
         uint64_t val = 0xFEDCBA9876543210L;
 
         for (i = 0; i < n - 1; i++) {
             v = getVal(arr[i], isEdge) << 2;
-            idx = (n - i) * idx + (val >> v & 0xf);
+            const int64_t digit = static_cast<int64_t>((val >> v) & 0xfULL);
+            idx = static_cast<int64_t>(n - i) * idx + digit;
             // Use an unsigned base: valid high-nibble shifts may overflow a
             // signed 64-bit value, while uint64_t wraparound is well-defined.
             val -= uint64_t(0x1111111111111110ULL) << v;
         }
 
-        return idx;
+        return static_cast<int32_t>(idx);
     }
 
     //set the parity of corners and edges
