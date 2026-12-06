@@ -1,0 +1,36 @@
+name: Manual native ASan and UBSan tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build native test executable with ASan and UBSan
+        shell: bash
+        run: >-
+          g++ -std=c++14 -O1 -g
+          -fsanitize=address,undefined
+          -fno-sanitize-recover=all
+          -fno-omit-frame-pointer
+          -I include
+          src/info.cpp src/CubieCube.cpp src/coords.cpp src/Search.cpp
+          src/tools.cpp src/min2phase.cpp src/http.cpp src/tests.cpp
+          examples/tests.cpp
+          -o "$RUNNER_TEMP/min2phase-native-tests"
+          -lpthread
+
+      - name: Run native test executable
+        shell: bash
+        env:
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: "$RUNNER_TEMP/min2phase-native-tests"

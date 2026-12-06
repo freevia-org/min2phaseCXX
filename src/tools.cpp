@@ -93,7 +93,7 @@ namespace min2phase { namespace tools {
 
     //convert moves to cube
     std::string fromScramble(const std::string &s) {
-        std::unique_ptr<int8_t> arr(new int8_t[s.length()]);
+        std::unique_ptr<int8_t[]> arr(new int8_t[s.length()]);
 
         int8_t n_moves, axis;
 
